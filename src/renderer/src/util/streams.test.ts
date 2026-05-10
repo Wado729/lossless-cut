@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 
-import { getMapStreamsArgs, getStreamIdsToCopy } from './streams';
+import { getMapStreamsArgs, getStreamIdsToCopy, getVideoTimebaseForMerge } from './streams';
 import type { FFprobeStreamDisposition } from '../../../common/ffprobe';
 import type { LiteFFprobeStream } from '../types';
 
@@ -127,6 +127,17 @@ test('getMapStreamsArgs, smart cut', () => {
     '-map', '0:7',
     '-c:5', 'mov_text',
   ]);
+});
+
+test('getVideoTimebaseForMerge', () => {
+  const streams: LiteFFprobeStream[] = [
+    { index: 0, codec_type: 'video', codec_tag: '0x0000', codec_name: 'mjpeg', time_base: '1/1000', disposition: makeDisposition({ attached_pic: 1 }) },
+    { index: 1, codec_type: 'audio', codec_tag: '0x6134706d', codec_name: 'aac', time_base: '1/48000', disposition: makeDisposition() },
+    { index: 2, codec_type: 'video', codec_tag: '0x31637661', codec_name: 'h264', time_base: '1/90000', disposition: makeDisposition() },
+    { index: 3, codec_type: 'video', codec_tag: '0x31637661', codec_name: 'h264', time_base: '1/59986', disposition: makeDisposition() },
+  ];
+
+  expect(getVideoTimebaseForMerge(streams)).toBe(90000);
 });
 
 test('getStreamIdsToCopy, includeAllStreams false', () => {

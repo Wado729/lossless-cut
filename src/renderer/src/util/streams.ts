@@ -408,3 +408,8 @@ export function getVideoTimebase(videoStream: Pick<FFprobeStream, 'time_base'>) 
   }
   return undefined;
 }
+
+export function getVideoTimebaseForMerge(streams: Pick<FFprobeStream, 'codec_type' | 'disposition' | 'time_base'>[]) {
+  const videoStream = getRealVideoStreams(streams)[0];
+  return videoStream != null ? getVideoTimebase(videoStream) : undefined;
+}
